@@ -1,0 +1,65 @@
+name: Release plugin
+
+# Blinko 官方安装入口（Install from GitHub）只认这一条链路：
+#   https://github.com/<owner>/<repo>/releases/download/v<plugin.json 的 version>/release.zip
+# 所以每次 plugin.json 的 version 变了，就必须有一个同名 vX.Y.Z 的 Release，且资产名为 release.zip。
+#
+# 触发方式与思源插件模板一致：推 tag（v*）即发布；另外补了一条「推到 main 时若该版本还没发布就自动发布」，
+# 这样在网页/网页编辑器里提交也能出包，不依赖本地 gh 登录。
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build release artifact
+        run: node scripts/build.mjs
+
+      - name: Read version from plugin.json
+        id: version
+        run: node -e "process.stdout.write('version=' + require('./plugin.json').version)" >> "$GITHUB_OUTPUT"
+
+      - name: Package release.zip (contents of release/ at zip root)
+        run: cd release && zip -r ../release.zip .
+
+      - name: Check whether this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" release.zip \
+            --title "Release v${{ steps.version.outputs.version }}" \
+            --notes "Blinko plugin release v${{ steps.version.outputs.version }}"
+
+      - name: Refresh asset on existing release
+        if: steps.check.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${{ steps.version.outputs.version }}" release.zip --clobber

@@ -1,0 +1,10 @@
+{
+  "name": "blinko-folder-archive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blinko plugin: browse and archive notes in freely named folders",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "release:publish": "node scripts/build.mjs && blinko-cli release plugin"
+  }
+}

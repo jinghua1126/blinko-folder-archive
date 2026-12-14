@@ -1,0 +1,19 @@
+{
+  "name": "blinko-folder-archive",
+  "author": "jinghua1126",
+  "url": "https://github.com/jinghua1126/blinko-folder-archive",
+  "version": "1.0.0",
+  "minAppVersion": "0.0.0",
+  "displayName": {
+    "default": "Folder Archive",
+    "zh": "文件夹"
+  },
+  "description": {
+    "default": "Browse Blinko notes in freely named folders: folder tree, batch move, in-folder search, and editing through the native editor.",
+    "zh": "按自定义文件夹归档、浏览 Blinko 笔记：文件夹树、批量移动、文件夹内搜索，编辑走 Blinko 原生编辑器。"
+  },
+  "readme": {
+    "default": "README.md",
+    "zh": "README_zh.md"
+  }
+}
