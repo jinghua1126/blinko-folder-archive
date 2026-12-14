@@ -1,5 +1,5 @@
 node_modules/
-# release/ 是 scripts/build.mjs 从 src/index.js 生成的产物，
+# release/ 是 scripts/build.mjs 从 index.js 生成的产物，
 # CI 每次都重新生成，不入库以免和源码走偏（本地产物用于 blinko-cli 打包）。
 release/
 release.zip
